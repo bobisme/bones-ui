@@ -1,0 +1,40 @@
+[package]
+name = "bones-ui"
+version = "0.1.0"
+edition = "2024"
+description = "Desktop GUI for the bones issue tracker, built with GPUI Kit"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "bones-ui"
+path = "src/main.rs"
+
+[features]
+default = ["semantic"]
+## ORT-backed semantic refinement for search, matching the TUI.
+semantic = ["bones-search/semantic-ort"]
+
+[dependencies]
+anyhow = "1.0"
+bones-core = { path = "../bones/crates/bones-core" }
+bones-search = { path = "../bones/crates/bones-search" }
+chrono = "0.4"
+gpui-kit = "0.13.0"
+rusqlite = { version = "0.30", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3.10"
+gpui-kit = { version = "0.13.0", features = ["test-support"] }
+
+[profile.dev.package]
+gpui-pre = { opt-level = 3 }
+gpui-component = { opt-level = 3 }
+gpui-kit = { opt-level = 3 }
+gpui-kit-assets = { opt-level = 3 }
+gpui-pre-platform = { opt-level = 3 }
+taffy = { opt-level = 3 }
+ttf-parser = { opt-level = 3 }
