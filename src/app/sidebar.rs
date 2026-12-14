@@ -232,7 +232,10 @@ impl BonesApp {
         let header = {
             let this = this.clone();
             let current = self.ctx.project_root.clone();
+            // Collapsed, the sidebar's content is 32px wide: drop the header's
+            // padding and let the logo fill it, square with the icons below.
             SidebarHeader::new()
+                .when(collapsed, |h| h.p_0())
                 .child(
                     h_flex()
                         .w_full()
@@ -240,9 +243,14 @@ impl BonesApp {
                         .overflow_hidden()
                         .gap_2()
                         .items_center()
+                        .when(collapsed, |d| d.justify_center())
                         .child(
                             div()
-                                .size(u(30.))
+                                .size(if collapsed {
+                                    DefiniteLength::from(px(32.))
+                                } else {
+                                    DefiniteLength::from(u(30.))
+                                })
                                 .flex_none()
                                 .rounded(theme.radius_lg)
                                 .bg(theme.blue)
