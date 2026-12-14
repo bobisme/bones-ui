@@ -37,7 +37,7 @@ keyboard shortcuts as the `bn` TUI.
 You need a Rust toolchain. Then run:
 
 ```sh
-cargo install --locked --git https://github.com/bobisme/bones-ui
+cargo install bones-ui
 ```
 
 To create a project to track, install the `bn` command line from

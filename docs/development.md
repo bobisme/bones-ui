@@ -64,3 +64,14 @@ converts the capture with ImageMagick. Your projects and settings are not
 used. It needs the niri compositor for the window capture, and niri also
 copies each capture to the clipboard. To add or change an image, edit the
 `shot` calls at the end of the script.
+
+## Social preview
+
+```sh
+scripts/social.sh
+```
+
+This builds `docs/social.png` (1280×640) from the dark screenshot, so run
+`scripts/screenshots.sh` first when the app's look changes. GitHub has no API
+for the social preview: upload the file in the repository's Settings, under
+General > Social preview. It needs ImageMagick and the Inter font.
