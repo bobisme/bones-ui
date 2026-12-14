@@ -7,6 +7,7 @@ use crate::icons::Lucide;
 use crate::model::find_project_root;
 use crate::settings::{self, Settings};
 use crate::theme;
+use crate::theme::u;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, Sizable as _, StyledExt as _, WindowExt as _,
     button::{Button, ButtonVariants as _},
@@ -152,13 +153,13 @@ impl Shell {
             .gap_3()
             .child(
                 div()
-                    .size(px(56.))
+                    .size(u(56.))
                     .rounded(theme.radius_lg)
                     .bg(theme.blue)
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(Icon::new(Lucide::Bone).size(px(30.)).text_color(white())),
+                    .child(Icon::new(Lucide::Bone).size(u(30.)).text_color(white())),
             )
             .child(
                 div()
@@ -183,7 +184,7 @@ impl Shell {
                 d.child(
                     v_flex()
                         .mt_4()
-                        .w(px(420.))
+                        .w(u(420.))
                         .gap_1()
                         .child(
                             div()

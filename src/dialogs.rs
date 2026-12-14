@@ -3,6 +3,7 @@
 
 use crate::actions::{self, Ctx};
 use crate::model::{DetailItem, EditableLink, RelType, Snapshot, WorkItem, kind_state_icon};
+use crate::theme::u;
 use anyhow::Result;
 use bones_core::model::item::{Kind, Size, State, Urgency};
 use gpui_kit::component::{
@@ -217,7 +218,7 @@ impl Render for BoneForm {
             .child(field_label("Title", cx))
             .child(Input::new(&self.title))
             .child(field_label("Description", cx))
-            .child(Textarea::new(&self.description).h(px(180.)))
+            .child(Textarea::new(&self.description).h(u(180.)))
             .child(
                 h_flex()
                     .gap_6()
@@ -362,7 +363,7 @@ impl Render for NoteForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         v_flex()
             .gap_2()
-            .child(Textarea::new(&self.body).h(px(200.)))
+            .child(Textarea::new(&self.body).h(u(200.)))
             .child(
                 div()
                     .text_xs()
@@ -508,7 +509,7 @@ impl Render for LinkPicker {
             .child(
                 v_flex()
                     .id("pick-list")
-                    .h(px(300.))
+                    .h(u(300.))
                     .border_1()
                     .border_color(theme.border)
                     .rounded(theme.radius)

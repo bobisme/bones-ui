@@ -82,6 +82,7 @@ fn main() {
     application().with_assets(icons::AppAssets).run(move |cx| {
         init(cx);
         cx.set_global(settings);
+        theme::set_zoom(settings::Settings::get(cx).zoom.unwrap_or(1.), cx);
         theme::apply(start.appearance, None, cx);
         app::bind_keys(cx);
         cx.on_window_closed(|cx, _| cx.quit()).detach();

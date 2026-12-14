@@ -562,3 +562,30 @@ async fn typing_in_search_does_not_trigger_shortcuts(cx: &mut TestAppContext) {
         "typed text reached the box: {query:?}"
     );
 }
+
+#[gpui_kit::test]
+async fn ctrl_plus_minus_zooms(cx: &mut TestAppContext) {
+    let (_dir, ctx) = setup_project();
+    create(&ctx, "Alpha");
+    let (h, _view) = open_app(cx, ctx);
+    let font = |cx: &mut TestAppContext| {
+        cx.update(|cx| f32::from(gpui_kit::component::ActiveTheme::theme(cx).font_size))
+    };
+    cx.update(|cx| crate::theme::set_zoom(1., cx));
+    let base = font(cx);
+    assert_eq!(base, 14.);
+    let (zin, zout, reset) = if cfg!(target_os = "macos") {
+        ("cmd-=", "cmd--", "cmd-0")
+    } else {
+        ("ctrl-=", "ctrl--", "ctrl-0")
+    };
+
+    press(cx, h, &[zin]);
+    assert_eq!(cx.update(|cx| crate::theme::zoom(cx)), 1.1);
+    assert!((font(cx) - 15.4).abs() < 0.01);
+    press(cx, h, &[zout, zout]);
+    assert_eq!(cx.update(|cx| crate::theme::zoom(cx)), 0.9);
+    assert!(font(cx) < base);
+    press(cx, h, &[reset]);
+    assert_eq!(font(cx), base);
+}

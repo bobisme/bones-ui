@@ -37,6 +37,8 @@ saved in `~/.config/bones-ui/settings.json` (or under `$XDG_CONFIG_HOME`).
   Comment, Start, Close, Archive, links and Copy id. The **View** menu turns
   label tags in rows on or off (off by default), and shows or hides the
   details and the sidebar (Ctrl+B). Each label keeps one color everywhere.
+- **Zoom.** Ctrl+= (or Ctrl++) and Ctrl+- zoom the whole window from 67% to
+  200%; Ctrl+0 goes back to 100%. Use Cmd on macOS. The level is remembered.
 - **Details.** Hidden by default so the list gets the whole window. Space or
   the toolbar's panel button toggles it; Enter or a double-click shows it; Esc
   hides it once there are no filters left to clear. The choice is remembered.

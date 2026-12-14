@@ -63,6 +63,9 @@ actions!(
         ToggleDetails,
         OpenDetails,
         ToggleSidebar,
+        ZoomIn,
+        ZoomOut,
+        ResetZoom,
         GoBack,
         GoForward,
         OpenFolder,
@@ -109,6 +112,8 @@ pub const HOTKEYS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("Space", "Show / hide details"),
             ("Ctrl+B", "Show / hide sidebar"),
+            ("Ctrl+= / Ctrl+-", "Zoom in / out"),
+            ("Ctrl+0", "Reset zoom"),
             ("Enter", "Show details"),
             ("s", "Cycle sort order"),
             ("D", "Show / hide done bones"),
@@ -132,7 +137,18 @@ macro_rules! sec {
     };
 }
 
+/// Step the zoom, remember it, and redraw every window at the new size.
+fn zoom(dir: i32, cx: &mut App) {
+    let z = theme::step_zoom(dir, cx);
+    Settings::update(cx, |s| s.zoom = (z != 1.).then_some(z));
+    cx.refresh_windows();
+}
+
 pub fn bind_keys(cx: &mut App) {
+    // Zoom works in every window and view, the welcome screen included.
+    cx.on_action(|_: &ZoomIn, cx| zoom(1, cx));
+    cx.on_action(|_: &ZoomOut, cx| zoom(-1, cx));
+    cx.on_action(|_: &ResetZoom, cx| zoom(0, cx));
     let l = Some(LIST_CONTEXT);
     cx.bind_keys([
         KeyBinding::new("j", SelectNext, l),
@@ -160,6 +176,12 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("space", ToggleDetails, l),
         KeyBinding::new(sec!("o"), OpenFolder, None),
         KeyBinding::new(sec!("b"), ToggleSidebar, None),
+        // Ctrl/Cmd with = or + (shift-=) zooms in; with - out; 0 resets.
+        KeyBinding::new(sec!("="), ZoomIn, None),
+        KeyBinding::new(sec!("+"), ZoomIn, None),
+        KeyBinding::new(sec!("shift-="), ZoomIn, None),
+        KeyBinding::new(sec!("-"), ZoomOut, None),
+        KeyBinding::new(sec!("0"), ResetZoom, None),
         KeyBinding::new("alt-left", GoBack, l),
         KeyBinding::new("alt-right", GoForward, l),
         KeyBinding::new("c", AddComment, l),
@@ -903,7 +925,7 @@ impl BonesApp {
             title,
             ok,
             focus,
-            px(640.),
+            theme::zpx(640., cx),
             window,
             cx,
             |f, ctx, cx| {
@@ -940,7 +962,7 @@ impl BonesApp {
             mode.title(&id),
             mode.ok_label(),
             focus,
-            px(520.),
+            theme::zpx(520., cx),
             window,
             cx,
             move |f, ctx, cx| f.submit(ctx, cx).map(|msg| (msg, Some(id.clone()))),
@@ -960,7 +982,7 @@ impl BonesApp {
             format!("Link {id} to…"),
             "Add link",
             focus,
-            px(620.),
+            theme::zpx(620., cx),
             window,
             cx,
             move |f, ctx, cx| f.submit(ctx, cx).map(|msg| (msg, Some(id.clone()))),
@@ -987,7 +1009,7 @@ impl BonesApp {
             format!("Links of {id}"),
             "Apply",
             focus,
-            px(720.),
+            theme::zpx(720., cx),
             window,
             cx,
             move |f, ctx, cx| f.submit(ctx, cx).map(|msg| (msg, Some(id.clone()))),
@@ -1088,7 +1110,7 @@ impl BonesApp {
             let app = app.clone();
             dialog
                 .title("Keyboard shortcuts")
-                .w(px(760.))
+                .w(theme::zpx(760., cx))
                 .on_close(move |_, window, cx| {
                     let _ = app.update(cx, |app, cx| app.list_focus.focus(window, cx));
                 })
@@ -1134,13 +1156,13 @@ impl BonesApp {
     /// Below this window width the sidebar starts collapsed to icons.
     const SIDEBAR_BREAKPOINT: f32 = 1100.;
 
-    fn sidebar_collapsed(&self, window: &Window) -> bool {
-        let auto = window.viewport_size().width >= px(Self::SIDEBAR_BREAKPOINT);
+    fn sidebar_collapsed(&self, window: &Window, cx: &App) -> bool {
+        let auto = window.viewport_size().width >= theme::zpx(Self::SIDEBAR_BREAKPOINT, cx);
         !self.sidebar_open.unwrap_or(auto)
     }
 
     pub(crate) fn toggle_sidebar(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let open = self.sidebar_collapsed(window);
+        let open = self.sidebar_collapsed(window, cx);
         self.sidebar_open = Some(open);
         Settings::update(cx, |s| s.sidebar_open = Some(open));
         cx.notify();
@@ -1212,7 +1234,7 @@ impl BonesApp {
             .filter(|r| matches!(r.row, Row::Bone { .. }))
             .count();
         h_flex()
-            .h(px(26.))
+            .h(theme::u(26.))
             .px_3()
             .gap_4()
             .flex_none()
@@ -1288,10 +1310,12 @@ impl Render for BonesApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
         let inspector = self.render_inspector(window, cx);
-        let collapsed = self.sidebar_collapsed(window);
+        let collapsed = self.sidebar_collapsed(window, cx);
         self.sidebar_collapsed_now = collapsed;
-        let sidebar_w = if collapsed { 48. } else { 255. };
-        let main_w = f32::from(window.viewport_size().width) - sidebar_w;
+        // Widths below are in pixels at 100% zoom.
+        let z = theme::zoom(cx);
+        let sidebar_w = if collapsed { 48. } else { 255. * z };
+        let main_w = (f32::from(window.viewport_size().width) - sidebar_w) / z;
         let list_w = (main_w * 0.48).clamp(340., 760.);
         // Label tags need room; drop them from rows in a narrow list.
         self.compact_rows = !self.show_labels || (self.show_details && list_w < 520.);
@@ -1299,12 +1323,12 @@ impl Render for BonesApp {
             h_resizable("main")
                 .child(
                     resizable_panel()
-                        .size(px(list_w))
-                        .size_range(px(300.)..px(1400.))
+                        .size(px(list_w * z))
+                        .size_range(px(300. * z)..px(1400. * z))
                         .child(self.render_list(window, cx)),
                 )
                 .child(
-                    resizable_panel().size_range(px(320.)..px(4000.)).child(
+                    resizable_panel().size_range(px(320. * z)..px(4000.)).child(
                         div()
                             .size_full()
                             .border_l_1()

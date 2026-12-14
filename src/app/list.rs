@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::model::{WorkItem, relative_ts};
+use crate::theme::u;
 use gpui_kit::component::{
     Selectable as _,
     input::Input,
@@ -202,7 +203,7 @@ impl BonesApp {
         let theme = cx.theme();
         h_flex()
             .flex_none()
-            .h(px(28.))
+            .h(u(28.))
             .pl_4()
             .pr_3()
             .gap_2()
@@ -212,12 +213,12 @@ impl BonesApp {
             .border_b_1()
             .border_color(theme.border)
             .bg(theme.secondary.opacity(0.4))
-            .child(div().w(px(16.)))
+            .child(div().w(u(16.)))
             .child(div().flex_1().child("Title"))
             .child(
                 h_flex()
                     .id("size-header")
-                    .w(px(SIZE_W))
+                    .w(u(SIZE_W))
                     .justify_center()
                     .child(Icon::new(Lucide::Ruler).xsmall())
                     .tooltip(|window, cx| {
@@ -227,7 +228,7 @@ impl BonesApp {
             .child(
                 h_flex()
                     .id("updated-header")
-                    .w(px(UPDATED_W))
+                    .w(u(UPDATED_W))
                     .justify_end()
                     .child(Icon::new(Lucide::Clock).xsmall())
                     .tooltip(|window, cx| {
@@ -344,7 +345,7 @@ impl BonesApp {
             .justify_center()
             .gap_2()
             .child(
-                icon.size(px(40.))
+                icon.size(u(40.))
                     .text_color(theme.muted_foreground.opacity(0.6)),
             )
             .child(div().text_base().font_semibold().child(title))
@@ -364,7 +365,7 @@ impl BonesApp {
                 return h_flex()
                     .id(("row", ix))
                     .w_full()
-                    .h(px(ROW_HEIGHT))
+                    .h(u(ROW_HEIGHT))
                     .px_4()
                     .gap_2()
                     .items_center()
@@ -396,7 +397,7 @@ impl BonesApp {
             let id = id.clone();
             div()
                 .id(("disclose", ix))
-                .size(px(16.))
+                .size(u(16.))
                 .flex_none()
                 .rounded_sm()
                 .flex()
@@ -416,7 +417,7 @@ impl BonesApp {
                 .on_click(cx.listener(move |this, _, _, cx| this.toggle_collapsed(&id, cx)))
                 .into_any_element()
         } else {
-            div().w(px(16.)).flex_none().into_any_element()
+            div().w(u(16.)).flex_none().into_any_element()
         };
 
         let progress = self.snapshot.progress.get(&item.item_id).copied();
@@ -440,8 +441,8 @@ impl BonesApp {
         h_flex()
             .id(("row", ix))
             .w_full()
-            .h(px(ROW_HEIGHT))
-            .pl(px(16. + depth as f32 * INDENT))
+            .h(u(ROW_HEIGHT))
+            .pl(u(16. + depth as f32 * INDENT))
             .pr_3()
             .gap_2()
             .items_center()
@@ -456,7 +457,7 @@ impl BonesApp {
             .child(
                 div()
                     .flex_1()
-                    .min_w(px(80.))
+                    .min_w(u(80.))
                     .truncate()
                     .text_color(title_color)
                     .when(is_goal, |d| d.font_semibold())
@@ -476,7 +477,7 @@ impl BonesApp {
                 let size = item.size.clone();
                 h_flex()
                     .id(("size", ix))
-                    .w(px(SIZE_W))
+                    .w(u(SIZE_W))
                     .flex_none()
                     .justify_center()
                     .when_some(size.clone(), |d, s| {
@@ -494,7 +495,7 @@ impl BonesApp {
             })
             .child(
                 div()
-                    .w(px(UPDATED_W))
+                    .w(u(UPDATED_W))
                     .flex_none()
                     .text_right()
                     .text_xs()
@@ -621,11 +622,11 @@ fn progress_bar(done: usize, total: usize, theme: &gpui_kit::component::Theme) -
         .items_center()
         .child(
             div()
-                .w(px(36.))
-                .h(px(4.))
+                .w(u(36.))
+                .h(u(4.))
                 .rounded_full()
                 .bg(theme.muted)
-                .child(div().h_full().w(px(36. * frac)).rounded_full().bg(fill)),
+                .child(div().h_full().w(u(36. * frac)).rounded_full().bg(fill)),
         )
         .child(
             div()
@@ -654,12 +655,12 @@ fn size_dots(size: &str, color: Hsla) -> impl IntoElement {
     };
     let dot = move |on: bool| {
         div()
-            .size(px(3.))
+            .size(u(3.))
             .rounded_full()
             .bg(if on { color } else { color.opacity(0.18) })
     };
-    v_flex().gap(px(1.5)).children(
+    v_flex().gap(u(1.5)).children(
         rows.into_iter()
-            .map(move |(l, r)| h_flex().gap(px(1.5)).child(dot(l)).child(dot(r))),
+            .map(move |(l, r)| h_flex().gap(u(1.5)).child(dot(l)).child(dot(r))),
     )
 }

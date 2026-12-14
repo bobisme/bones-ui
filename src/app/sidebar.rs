@@ -6,6 +6,7 @@ use crate::icons::Lucide;
 use crate::model::{FilterState, View};
 use crate::settings::{self, Settings};
 use crate::theme;
+use crate::theme::u;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _, StyledExt as _,
     avatar::Avatar,
@@ -241,7 +242,7 @@ impl BonesApp {
                         .items_center()
                         .child(
                             div()
-                                .size(px(30.))
+                                .size(u(30.))
                                 .flex_none()
                                 .rounded(theme.radius_lg)
                                 .bg(theme.blue)
@@ -259,7 +260,7 @@ impl BonesApp {
                                 v_flex()
                                     .flex_1()
                                     .min_w_0()
-                                    .max_w(px(170.))
+                                    .max_w(u(170.))
                                     .child(
                                         div()
                                             .text_sm()
@@ -342,6 +343,7 @@ impl BonesApp {
         );
 
         Sidebar::new("sidebar")
+            .when(!collapsed, |s| s.w(theme::zpx(255., cx)))
             .collapsed(collapsed)
             .header(header)
             .footer(footer)
@@ -369,7 +371,7 @@ fn project_menu(
         }
     };
     let recent = Settings::get(cx).recent_projects();
-    let mut menu = menu.min_w(px(300.)).label("Recent projects");
+    let mut menu = menu.min_w(theme::zpx(300., cx)).label("Recent projects");
     for p in recent {
         let (name, path) = (settings::project_name(&p), settings::display_path(&p));
         menu = menu.item(

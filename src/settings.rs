@@ -20,6 +20,8 @@ pub struct Settings {
     pub sidebar_open: Option<bool>,
     /// Label tags in list rows.
     pub show_labels: bool,
+    /// UI zoom factor; `None` is 100%.
+    pub zoom: Option<f32>,
 }
 
 impl Global for Settings {}

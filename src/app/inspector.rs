@@ -4,6 +4,7 @@
 use super::*;
 use crate::dialogs::{KINDS, SIZES, URGENCIES};
 use crate::model::{DetailRef, format_ts, relative_ts};
+use crate::theme::u;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::{
     avatar::Avatar,
@@ -29,7 +30,7 @@ impl BonesApp {
                 .child(
                     h_flex()
                         .flex_none()
-                        .h(px(44.))
+                        .h(u(44.))
                         .px_4()
                         .justify_end()
                         .items_center()
@@ -45,7 +46,7 @@ impl BonesApp {
                         .gap_2()
                         .child(
                             Icon::new(Lucide::Bone)
-                                .size(px(44.))
+                                .size(u(44.))
                                 .text_color(theme.muted_foreground.opacity(0.5)),
                         )
                         .child(
@@ -110,7 +111,7 @@ impl BonesApp {
                 .child(
                     div()
                         .id(SharedString::from(format!("crumb-{p}")))
-                        .max_w(px(180.))
+                        .max_w(u(180.))
                         .truncate()
                         .text_color(theme.muted_foreground)
                         .cursor_pointer()
@@ -138,7 +139,7 @@ impl BonesApp {
         let id = d.id.clone();
         h_flex()
             .flex_none()
-            .h(px(44.))
+            .h(u(44.))
             .px_4()
             .gap_1()
             .items_center()
@@ -162,7 +163,7 @@ impl BonesApp {
                     .tooltip("Forward (Alt+→)")
                     .on_click(cx.listener(|this, _, _, cx| this.go_forward(cx))),
             )
-            .child(div().w(px(1.)).h(px(18.)).mx_1().bg(theme.border))
+            .child(div().w(px(1.)).h(u(18.)).mx_1().bg(theme.border))
             .child(crumbs)
             .child(
                 Button::new("copy-id")
@@ -192,9 +193,9 @@ impl BonesApp {
                         cx.listener(|this, _, window, cx| this.open_bone_form(true, window, cx)),
                     ),
             )
-            .child(div().w(px(1.)).h(px(18.)).mx_1().bg(theme.border))
+            .child(div().w(px(1.)).h(u(18.)).mx_1().bg(theme.border))
             .child(self.close_button(d, cx))
-            .child(div().w(px(1.)).h(px(18.)).mx_1().bg(theme.border))
+            .child(div().w(px(1.)).h(u(18.)).mx_1().bg(theme.border))
             .child(self.details_toggle(cx))
     }
 
@@ -218,12 +219,12 @@ impl BonesApp {
 
         let prop = |label: &'static str, value: AnyElement| {
             h_flex()
-                .min_h(px(30.))
+                .min_h(u(30.))
                 .gap_2()
                 .items_center()
                 .child(
                     div()
-                        .w(px(96.))
+                        .w(u(96.))
                         .flex_none()
                         .text_sm()
                         .text_color(theme.muted_foreground)
@@ -490,7 +491,7 @@ impl BonesApp {
         let id = r.id.clone();
         h_flex()
             .id(SharedString::from(format!("ref-{}", r.id)))
-            .h(px(30.))
+            .h(u(30.))
             .px_2()
             .gap_2()
             .items_center()
