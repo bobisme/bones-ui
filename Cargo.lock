@@ -804,9 +804,9 @@ dependencies = [
 
 [[package]]
 name = "bones-core"
-version = "0.26.1"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "928fdbad4819abb57c41e3e112802d381e08567bad06394f50fff254b5d3080f"
+checksum = "2abb944da342fcaff855f3b5bb99cb3251de960b07af535faf9e20e1aedb4afb"
 dependencies = [
  "anyhow",
  "blake3",
@@ -828,9 +828,9 @@ dependencies = [
 
 [[package]]
 name = "bones-search"
-version = "0.26.1"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "55718dd792ff68225c539e35edc511e67d14cb678c433440521abbc485b62164"
+checksum = "01aff89069fc68171d77a78d88ab02ab5473baca4733dc84b80ae9ae00f9d88c"
 dependencies = [
  "anyhow",
  "bones-core",
@@ -849,9 +849,9 @@ dependencies = [
 
 [[package]]
 name = "bones-sqlite-vec"
-version = "0.26.1"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "752a84c52eb11d44a6f1fdd9e477d5f09bace2a2f7b419bbd0359c90839f6670"
+checksum = "b28d6ac3836d9f01f7149a529ee0fc5659b85b168d99025133e5ae4217d9818d"
 dependencies = [
  "rusqlite",
  "sqlite-vec",
@@ -876,9 +876,9 @@ dependencies = [
 
 [[package]]
 name = "bones-verified"
-version = "0.26.1"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "918fb0b61096b8c413a1c30e9aad58ddc983421c5f4cad62a35564f24f162648"
+checksum = "259df1598087f0667a0845998e8796338ddedcdf7fb5e2d4f48670d4900e41bd"
 dependencies = [
  "vstd",
 ]

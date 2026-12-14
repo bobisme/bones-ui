@@ -16,8 +16,8 @@ semantic = ["bones-search/semantic-ort"]
 
 [dependencies]
 anyhow = "1.0"
-bones-core = "0.26.1"
-bones-search = "0.26.1"
+bones-core = "0.26.2"
+bones-search = "0.26.2"
 chrono = "0.4"
 gpui-kit = "0.13.0"
 rusqlite = { version = "0.30", features = ["bundled", "backup"] }
