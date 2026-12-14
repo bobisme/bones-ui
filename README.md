@@ -1,85 +1,100 @@
 # bones-ui
 
-A desktop GUI for the [bones](https://github.com/bobisme/bones) issue tracker, built with
-[GPUI Kit](https://gpui-kit.com/). It does everything the `bn` TUI does, laid out
-like a desktop issue tracker: a sidebar of views and filters, a bone list, and
-an optional details pane for the selected bone.
+A desktop app for [bones](https://github.com/bobisme/bones), the issue tracker
+that lives in your git repository. Browse, search and edit your project's bones
+in a native window instead of the terminal, with the same data and the same
+keyboard shortcuts as the `bn` TUI.
+
+![bones-ui in the dark theme, with a goal selected and its details open](docs/screenshots/main.webp)
+
+## Features
+
+- **Views for every stage of work.** Active, Ready, Blocked, In progress,
+  Backlog, Done and All bones, each with a live count.
+- **Filters** by kind (task, goal, bug), priority and label, with counts for the
+  current view.
+- **Fast search.** Keyword results appear while you type, then semantic search
+  refines them in the background.
+- **Goals with progress.** Sub-bones nest under their parent, with a progress
+  bar showing how many are done. Folding works with the mouse or `h`/`l`.
+- **Full details on demand.** Open the details pane to see the description in
+  Markdown, blockers, related bones, sub-bones and the activity feed. Change
+  status, priority, size and kind from menus, or add a comment.
+- **Follow links.** Click a related bone to go to it. Back and forward work
+  like a browser: Alt+←/→ or the mouse's side buttons.
+- **Live updates.** Changes from `bn`, the TUI or agents working in the same
+  repository appear within seconds.
+- **Several projects.** Switch between recent projects from the menu at the
+  top left, or open any folder with Ctrl+O.
+- **Light and dark themes** that follow your system, plus zoom from 67% to 200%.
+- **Keyboard first, mouse friendly.** Every TUI key works, and right-click
+  menus offer the same actions.
+
+![bones-ui in the light theme](docs/screenshots/light.webp)
+
+## Install
+
+You need a Rust toolchain. Then run:
 
 ```sh
-cargo run --release -- [PROJECT_DIR] [--light|--dark] [--done] [--select BONE_ID] [--query TEXT] [--no-semantic]
+cargo install --locked --git https://github.com/bobisme/bones-ui
 ```
 
-The project is the nearest ancestor of `PROJECT_DIR` that holds `.bones/`.
-Without `PROJECT_DIR` it is found from the current directory; failing that, the
-most recently opened project opens, or a welcome screen offers to open a folder.
-Writes are signed with `BONES_AGENT`, then `AGENT`, then `USER`. The app follows the system light or dark appearance
-unless `--light` or `--dark` is given; the sidebar's sun/moon button switches it.
+To create a project to track, install the `bn` command line from
+[bones](https://github.com/bobisme/bones) and run `bn init` in your repository.
 
-## Projects
-
-Click the project name at the top left for recent projects, **Open folder…**
-(Ctrl+O, the system folder picker; any folder inside a project works) and
-**Clear recent projects**. When the sidebar is collapsed, the list toolbar
-shows the project name instead, with the same menu. Recent projects and the
-details-pane setting are saved in `~/.config/bones-ui/settings.json` (or
-under `$XDG_CONFIG_HOME`).
-
-## Layout
-
-- **Sidebar.** Views: Active, Ready (not blocked), Blocked, In progress,
-  Backlog, Done, All bones. Each view shows a count. Below the views are filters
-  for Kind, Priority and Labels; their counts are for the current view. Click a
-  filter again to clear it. The chevron on a group's header folds it (remembered);
-  Labels lists the 8 busiest until you click "Show all". The sidebar collapses to icons in narrow windows,
-  and the panel button toggles it.
-- **List.** Search (lexical first, then semantic refinement in the background),
-  a sort menu, and rows with status, kind, labels, size, priority and the time
-  since the last update. Parent bones have a disclosure arrow; `h`/`l` (or ←/→)
-  collapse and expand them. Right-click a row, or press Shift+F10, for Edit,
-  Comment, Start, Close, Archive, links and Copy id. The **View** menu turns
-  label tags in rows on or off (off by default), and shows or hides the
-  details and the sidebar (Ctrl+B). Each label keeps one color everywhere.
-- **Zoom.** Ctrl+= (or Ctrl++) and Ctrl+- zoom the whole window from 67% to
-  200%; Ctrl+0 goes back to 100%. Use Cmd on macOS. The level is remembered.
-- **Details.** Hidden by default so the list gets the whole window. Space or
-  the toolbar's panel button toggles it; Enter or a double-click shows it; Esc
-  hides it once there are no filters left to clear. The choice is remembered.
-  ← and → (or Alt+←/→, or the mouse's back/forward buttons) retrace the bones
-  you reached by following links. It shows the breadcrumb of parents, title, and properties: Status,
-  Priority, Size and Kind each change from a menu. Below them are the labels
-  (click one to filter by it), the rendered Markdown description,
-  relationships (Blocked by, Blocks, Related, Sub-bones; click to follow), and
-  the activity feed with a comment box. Ctrl+Enter sends a comment;
-  "Close with comment" closes the bone with that comment as the reason.
-
-Dialogs remain for creating and editing bones (`a`, `e`), closing with a reason
-(`x`), adding links (`L`) and editing links (`E`). Press `?` for every shortcut;
-the TUI's keys all work.
-
-## Code
-
-- `src/model.rs`: snapshot loading, views, filter, sort and nesting (ported from
-  the TUI), detail and link loading.
-- `src/actions.rs`: event writers (ported from the TUI's `actions.rs`), plus the
-  logic that applies link changes.
-- `src/search.rs`: two-tier hybrid search.
-- `src/shell.rs`: window root; switches projects, shows the welcome screen.
-- `src/settings.rs`: recent projects and saved preferences.
-- `src/app/mod.rs`: state, key bindings, inline edits, dialog plumbing.
-- `src/app/{sidebar,list,inspector}.rs`: the three panes.
-- `src/dialogs.rs`: bone form, close/reopen note, link picker, link editor.
-- `src/icons.rs`: the Lucide icons the app adds to GPUI Kit's default set, and
-  the icon and color for each state, kind and priority.
-- `src/theme.rs`: appearance and density tweaks over GPUI Kit's default theme.
-- `src/ui_tests.rs`: headless GPUI Kit tests that press real keys, open real
-  menus and check the projection.
-
-bones-core and bones-search come from crates.io. `Cargo.lock` started as a
-copy of bones' lockfile so shared crates (notably `ort`, held at rc.13) match
-what bones builds with.
-
-## Tests
+## Use
 
 ```sh
-cargo test
+bones-ui                 # the project in the current folder, or the last one you opened
+bones-ui ~/src/my-app    # a specific project (any folder inside it works)
 ```
+
+With no project to open, a welcome screen lets you pick a folder.
+
+Options:
+
+| Option | Effect |
+| --- | --- |
+| `--light`, `--dark` | Use this theme instead of the system's |
+| `--done` | Include done bones in the list |
+| `--select BONE_ID` | Start with this bone selected |
+| `--query TEXT` | Start with this search |
+| `--no-semantic` | Use keyword search only |
+
+Changes you make are signed with the name in `BONES_AGENT`, else `AGENT`, else
+your user name. Your recent projects and view preferences are saved in
+`~/.config/bones-ui/settings.json`.
+
+## Keyboard shortcuts
+
+Press `?` in the app to see them all. On macOS, use Cmd where this table says Ctrl.
+
+| Key | Action |
+| --- | --- |
+| `j` `k` / ↓ ↑ | Next / previous bone |
+| `h` `l` / ← → | Collapse / expand |
+| Alt+← / Alt+→ | Back / forward through links |
+| `/` | Search |
+| `a` | New bone |
+| `e` | Edit |
+| `c` | Comment |
+| `i` | Start (move to in progress) |
+| `x` | Close or reopen |
+| `L` / `E` | Add link / edit links |
+| `y` | Copy id |
+| Space | Show or hide details |
+| Ctrl+B | Show or hide the sidebar |
+| `s` | Change the sort order |
+| `D` | Show or hide done bones |
+| Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
+| Ctrl+O | Open a project |
+| `q` | Quit |
+
+## Development
+
+See [docs/development.md](docs/development.md).
+
+## License
+
+MIT or Apache-2.0, at your option. See [LICENSE](LICENSE).
