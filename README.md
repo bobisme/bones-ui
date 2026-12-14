@@ -1,6 +1,6 @@
 # bones-ui
 
-A desktop GUI for the [bones](../bones) issue tracker, built with
+A desktop GUI for the [bones](https://github.com/bobisme/bones) issue tracker, built with
 [GPUI Kit](https://gpui-kit.com/). It does everything the `bn` TUI does, laid out
 like a desktop issue tracker: a sidebar of views and filters, a bone list, and
 an optional details pane for the selected bone.
@@ -70,8 +70,9 @@ the TUI's keys all work.
 - `src/ui_tests.rs`: headless GPUI Kit tests that press real keys, open real
   menus and check the projection.
 
-`Cargo.lock` started as a copy of bones' lockfile so shared crates (notably
-`ort`) match what bones builds with.
+bones-core and bones-search come from crates.io. `Cargo.lock` started as a
+copy of bones' lockfile so shared crates (notably `ort`, held at rc.13) match
+what bones builds with.
 
 ## Tests
 
