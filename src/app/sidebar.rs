@@ -357,7 +357,7 @@ impl BonesApp {
 }
 
 /// The project switcher behind the sidebar header.
-fn project_menu(
+pub(super) fn project_menu(
     menu: PopupMenu,
     this: &WeakEntity<BonesApp>,
     current: &Path,

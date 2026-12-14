@@ -19,8 +19,10 @@ unless `--light` or `--dark` is given; the sidebar's sun/moon button switches it
 
 Click the project name at the top left for recent projects, **Open folder…**
 (Ctrl+O, the system folder picker; any folder inside a project works) and
-**Clear recent projects**. Recent projects and the details-pane setting are
-saved in `~/.config/bones-ui/settings.json` (or under `$XDG_CONFIG_HOME`).
+**Clear recent projects**. When the sidebar is collapsed, the list toolbar
+shows the project name instead, with the same menu. Recent projects and the
+details-pane setting are saved in `~/.config/bones-ui/settings.json` (or
+under `$XDG_CONFIG_HOME`).
 
 ## Layout
 

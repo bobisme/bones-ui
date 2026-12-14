@@ -79,6 +79,28 @@ impl BonesApp {
                                 cx.listener(|this, _, window, cx| this.toggle_sidebar(window, cx)),
                             ),
                     )
+                    // The sidebar header names the project; when it is
+                    // collapsed to icons, name it here instead.
+                    .when(self.sidebar_collapsed_now, |d| {
+                        let this = cx.entity().downgrade();
+                        let current = self.project_root().to_path_buf();
+                        d.child(
+                            Button::new("project-switch")
+                                .ghost()
+                                .small()
+                                .icon(Lucide::Bone)
+                                .label(self.project_name.clone())
+                                .tooltip(crate::settings::display_path(&current))
+                                .dropdown_menu(move |menu, _, cx| {
+                                    sidebar::project_menu(menu, &this, &current, cx)
+                                }),
+                        )
+                        .child(
+                            Icon::new(IconName::ChevronRight)
+                                .small()
+                                .text_color(theme.muted_foreground),
+                        )
+                    })
                     .child(
                         div()
                             .text_lg()

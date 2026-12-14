@@ -589,3 +589,31 @@ async fn ctrl_plus_minus_zooms(cx: &mut TestAppContext) {
     press(cx, h, &[reset]);
     assert_eq!(font(cx), base);
 }
+
+#[gpui_kit::test]
+async fn project_name_shows_when_sidebar_collapses(cx: &mut TestAppContext) {
+    let (_dir, ctx) = setup_project();
+    create(&ctx, "Alpha");
+    let (h, _view) = open_app(cx, ctx);
+    let has_switch = |cx: &mut TestAppContext| {
+        cx.update_window(h.into(), |_, window, cx| {
+            window.render_frame(cx);
+            window.try_find("project-switch").is_some()
+        })
+        .unwrap()
+    };
+    // Expanded: the sidebar header names the project.
+    assert!(!has_switch(cx));
+    let key = if cfg!(target_os = "macos") {
+        "cmd-b"
+    } else {
+        "ctrl-b"
+    };
+    press(cx, h, &[key]);
+    assert!(
+        has_switch(cx),
+        "collapsed sidebar: toolbar names the project"
+    );
+    press(cx, h, &[key]);
+    assert!(!has_switch(cx));
+}
