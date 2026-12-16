@@ -34,6 +34,8 @@ keyboard shortcuts as the `bn` TUI.
 - **Keyboard first, mouse friendly.** Every TUI key works, and right-click
   menus offer the same actions.
 
+![The dependency graph, with the selected bone's blocker in red and the bone it blocks in blue](docs/screenshots/graph.webp)
+
 ![bones-ui in the light theme](docs/screenshots/light.webp)
 
 ## Install

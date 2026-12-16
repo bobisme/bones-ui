@@ -60,7 +60,7 @@ export BONES_AGENT=demo
     T2=$(mk -t "Package for Homebrew and AUR" --parent "$G1" -s m -u urgent -l release)
     T3=$(mk -t "Record the demo video" --parent "$G1" -s s -l docs)
     mk -t "Release script skips the changelog" -k bug --parent "$G1" -s xs -l release >/dev/null
-    mk -t "Draft the launch post" --parent "$G1" -s s -l docs >/dev/null
+    T4=$(mk -t "Draft the launch post" --parent "$G1" -s s -l docs)
 
     G2=$(mk -t "Sync across devices" -k goal -l sync \
         -d "Notes edited on one machine show up on the others within a few seconds.")
@@ -80,12 +80,19 @@ export BONES_AGENT=demo
     bn "do" "$T2" "$G2" "$T6" "$B2" >/dev/null
     bn triage dep add "$T2" --blocks "$T3" >/dev/null
     bn triage dep add "$T6" --blocks "$T7" >/dev/null
+    bn triage dep add "$T1" --blocks "$T4" >/dev/null
+    bn triage dep add "$T2" --blocks "$T4" >/dev/null
+    bn triage dep add "$T3" --blocks "$T4" >/dev/null
+    bn triage dep add "$T5" --blocks "$T6" >/dev/null
+    bn triage dep add "$T6" --relates "$B2" >/dev/null
     bn triage dep add "$B4" --relates "$T9" >/dev/null
     bn comment add "$G1" "Homebrew is the long pole; the rest can land in parallel." >/dev/null
     bn comment add "$G1" "Demo video waits on the packages so it can show a real install." >/dev/null
     echo "$G1" >"$WORK/select"
+    echo "$T3" >"$WORK/select-graph"
 )
 SELECT=$(cat "$WORK/select")
+SELECT_GRAPH=$(cat "$WORK/select-graph")
 
 # ---------------------------------------------------------------------- shots
 window_id() {
@@ -140,3 +147,4 @@ sys.exit(0 if any(w['id'] == int(sys.argv[1]) and w.get('is_floating') for w in 
 echo "capturing…"
 shot main '{"show_details": true, "show_labels": true}' --dark --select "$SELECT"
 shot light '{"show_details": false, "show_labels": true}' --light
+shot graph '{"graph": true, "show_details": false}' --dark --done --select "$SELECT_GRAPH"
