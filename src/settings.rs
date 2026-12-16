@@ -20,6 +20,8 @@ pub struct Settings {
     pub sidebar_open: Option<bool>,
     /// Label tags in list rows.
     pub show_labels: bool,
+    /// Show the dependency graph instead of the list.
+    pub graph: bool,
     /// UI zoom factor; `None` is 100%.
     pub zoom: Option<f32>,
 }

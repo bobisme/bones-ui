@@ -17,6 +17,10 @@ keyboard shortcuts as the `bn` TUI.
   refines them in the background.
 - **Goals with progress.** Sub-bones nest under their parent, with a progress
   bar showing how many are done. Folding works with the mouse or `h`/`l`.
+- **Dependency graph.** Press `v` to see the current view as a graph:
+  blockers to the left of what they block, related bones joined by dashed
+  lines. The selected bone's blockers are marked in red and what it blocks in
+  blue. Drag or scroll to move around, Ctrl+scroll to zoom, `f` to fit.
 - **Full details on demand.** Open the details pane to see the description in
   Markdown, blockers, related bones, sub-bones and the activity feed. Change
   status, priority, size and kind from menus, or add a comment.
@@ -85,6 +89,8 @@ Press `?` in the app to see them all. On macOS, use Cmd where this table says Ct
 | `y` | Copy id |
 | Space | Show or hide details |
 | Ctrl+B | Show or hide the sidebar |
+| `v` | Switch between the list and the dependency graph |
+| `f` | Fit the graph in view |
 | `s` | Change the sort order |
 | `D` | Show or hide done bones |
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |

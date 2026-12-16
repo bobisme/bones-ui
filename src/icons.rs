@@ -29,6 +29,7 @@ gpui_kit::assets::icon_assets!(
         Keyboard,
         Layers,
         Link,
+        List,
         ListTodo,
         ListTree,
         Lock,
@@ -37,6 +38,7 @@ gpui_kit::assets::icon_assets!(
         PanelRight,
         Pencil,
         Ruler,
+        Scan,
         SlidersHorizontal,
         SquarePen,
         Tag,
@@ -44,6 +46,7 @@ gpui_kit::assets::icon_assets!(
         Target,
         Unlink,
         Users,
+        Workflow,
         X
     ]
 );

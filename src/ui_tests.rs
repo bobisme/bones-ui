@@ -96,6 +96,50 @@ async fn keyboard_navigation_moves_selection(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+async fn graph_view_shows_linked_bones(cx: &mut TestAppContext) {
+    let (_dir, ctx) = setup_project();
+    let a = create(&ctx, "Blocker");
+    let b = create(&ctx, "Blocked");
+    let c = create(&ctx, "Related");
+    let lone = create(&ctx, "On its own");
+    let (root, db, agent) = (&ctx.project_root, &ctx.db_path, &ctx.agent);
+    actions::add_link(root, db, agent, &b, &a, "blocks").unwrap();
+    actions::add_link(root, db, agent, &b, &c, "related_to").unwrap();
+    let (h, view) = open_app(cx, ctx);
+
+    press(cx, h, &["v"]);
+    let (on, mut ids, unlinked, edges) = view.read_with(cx, |v, _| {
+        let g = v.test_graph();
+        let ids: Vec<String> = g.nodes.iter().map(|n| n.id.clone()).collect();
+        (v.test_graph_mode(), ids, g.unlinked, g.edges.len())
+    });
+    assert!(on, "v switches to the graph");
+    ids.sort();
+    let mut want = vec![a.clone(), b.clone(), c];
+    want.sort();
+    assert_eq!(ids, want, "linked bones only");
+    assert!(!ids.contains(&lone));
+    assert_eq!(unlinked, 1);
+    assert_eq!(edges, 2);
+    let (ax, bx) = view.read_with(cx, |v, _| {
+        let g = v.test_graph();
+        let x = |id: &str| g.nodes[g.index_of(id).unwrap()].x;
+        (x(&a), x(&b))
+    });
+    assert!(ax < bx, "the blocker is left of what it blocks");
+
+    // The graph renders, list keys still move the selection, f fits.
+    cx.update_window(h.into(), |_, window, cx| window.render_frame(cx))
+        .unwrap();
+    let before = view.read_with(cx, |v, _| v.test_selected_id());
+    press(cx, h, &["j", "f"]);
+    assert_ne!(view.read_with(cx, |v, _| v.test_selected_id()), before);
+
+    press(cx, h, &["v"]);
+    assert!(!view.read_with(cx, |v, _| v.test_graph_mode()));
+}
+
+#[gpui_kit::test]
 async fn create_comment_and_close(cx: &mut TestAppContext) {
     let (_dir, ctx) = setup_project();
     create(&ctx, "Existing bone");

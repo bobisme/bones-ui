@@ -8,6 +8,7 @@
 mod actions;
 mod app;
 mod dialogs;
+mod graph;
 mod icons;
 mod model;
 mod search;

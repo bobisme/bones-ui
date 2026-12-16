@@ -3,6 +3,7 @@
 //! This module holds state, behavior and key bindings; rendering lives in
 //! `sidebar.rs`, `list.rs` and `inspector.rs`.
 
+mod graph;
 mod inspector;
 mod list;
 mod sidebar;
@@ -61,6 +62,8 @@ actions!(
         ShowHelp,
         ClearFilters,
         ToggleDetails,
+        ToggleGraph,
+        FitGraph,
         OpenDetails,
         ToggleSidebar,
         ZoomIn,
@@ -115,6 +118,10 @@ pub const HOTKEYS: &[(&str, &[(&str, &str)])] = &[
             ("Ctrl+= / Ctrl+-", "Zoom in / out"),
             ("Ctrl+0", "Reset zoom"),
             ("Enter", "Show details"),
+            ("v", "List / dependency graph"),
+            ("f", "Fit the graph in view"),
+            ("Drag, scroll", "Move around the graph"),
+            ("Ctrl+scroll", "Zoom the graph"),
             ("s", "Cycle sort order"),
             ("D", "Show / hide done bones"),
             ("Ctrl+O", "Open a project folder"),
@@ -174,6 +181,8 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("e", EditBone, l),
         KeyBinding::new("enter", OpenDetails, l),
         KeyBinding::new("space", ToggleDetails, l),
+        KeyBinding::new("v", ToggleGraph, l),
+        KeyBinding::new("f", FitGraph, l),
         KeyBinding::new(sec!("o"), OpenFolder, None),
         KeyBinding::new(sec!("b"), ToggleSidebar, None),
         // Ctrl/Cmd with = or + (shift-=) zooms in; with - out; 0 resets.
@@ -216,6 +225,7 @@ fn fingerprint(snap: &Snapshot) -> u64 {
     let mut parents: Vec<_> = snap.parent_map.iter().collect();
     parents.sort_unstable();
     parents.hash(&mut h);
+    snap.related.hash(&mut h);
     h.finish()
 }
 
@@ -302,6 +312,10 @@ pub struct BonesApp {
     back: Vec<String>,
     forward: Vec<String>,
     compact_rows: bool,
+    /// Whether the main pane shows the graph instead of the list;
+    /// remembered in [`Settings`].
+    graph_mode: bool,
+    graph: graph::GraphView,
     status: Option<String>,
     _tasks: Vec<Task<()>>,
     _subs: Vec<Subscription>,
@@ -367,6 +381,8 @@ impl BonesApp {
             back: Vec::new(),
             forward: Vec::new(),
             compact_rows: false,
+            graph_mode: Settings::get(cx).graph,
+            graph: graph::GraphView::default(),
             status: None,
             _tasks: Vec::new(),
             _subs: subs,
@@ -460,6 +476,9 @@ impl BonesApp {
         let keep = self.selected_id();
         let all = model::compute_rows(&self.snapshot, &self.opts);
         self.rows = collapse(&all, &self.collapsed);
+        if self.graph_mode {
+            self.relayout_graph(&all);
+        }
         let pos = keep.and_then(|id| self.row_of(&id));
         self.selected = pos.or_else(|| self.first_bone_row());
         self.refresh_detail();
@@ -1386,6 +1405,12 @@ impl BonesApp {
     }
     pub(crate) fn test_query(&self) -> String {
         self.opts.filter.search_query.clone()
+    }
+    pub(crate) fn test_graph_mode(&self) -> bool {
+        self.graph_mode
+    }
+    pub(crate) fn test_graph(&self) -> &crate::graph::GraphLayout {
+        &self.graph.layout
     }
     pub(crate) fn test_show_details(&self) -> bool {
         self.show_details

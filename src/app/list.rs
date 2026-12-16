@@ -114,6 +114,16 @@ impl BonesApp {
                             .text_color(theme.muted_foreground)
                             .child(shown.to_string()),
                     )
+                    .when(self.graph_mode && self.graph.layout.unlinked > 0, |d| {
+                        let n = self.graph.layout.unlinked;
+                        d.child(
+                            div()
+                                .text_sm()
+                                .text_color(theme.muted_foreground)
+                                .whitespace_nowrap()
+                                .child(format!("· {n} unlinked not shown")),
+                        )
+                    })
                     .when(filtered, |d| {
                         d.child(
                             Button::new("clear-filters")
@@ -199,25 +209,66 @@ impl BonesApp {
                             })
                     })
                     .child(
-                        Button::new("sort")
-                            .outline()
-                            .small()
-                            .icon(Lucide::ArrowUpDown)
-                            .label(sort_title(sort))
-                            .dropdown_menu(move |menu: PopupMenu, _, _| {
-                                SORTS.iter().fold(menu.label("Sort by"), |menu, &s| {
-                                    let this = this.clone();
-                                    menu.item(
-                                        PopupMenuItem::new(sort_title(s))
-                                            .checked(s == sort)
-                                            .on_click(move |_, _, cx| {
-                                                let _ = this
-                                                    .update(cx, |this, cx| this.set_sort(s, cx));
-                                            }),
-                                    )
-                                })
-                            }),
-                    ),
+                        h_flex()
+                            .child(
+                                Button::new("mode-list")
+                                    .ghost()
+                                    .small()
+                                    .icon(Lucide::List)
+                                    .selected(!self.graph_mode)
+                                    .tooltip("List (V)")
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| {
+                                            this.set_graph_mode(false, cx)
+                                        }),
+                                    ),
+                            )
+                            .child(
+                                Button::new("mode-graph")
+                                    .ghost()
+                                    .small()
+                                    .icon(Lucide::Workflow)
+                                    .selected(self.graph_mode)
+                                    .tooltip("Dependency graph (V)")
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| this.set_graph_mode(true, cx)),
+                                    ),
+                            ),
+                    )
+                    .when(self.graph_mode, |d| {
+                        d.child(
+                            Button::new("fit-graph")
+                                .outline()
+                                .small()
+                                .icon(Lucide::Scan)
+                                .label("Fit")
+                                .tooltip("Fit the graph in view (F)")
+                                .on_click(cx.listener(|this, _, _, cx| this.fit_graph(cx))),
+                        )
+                    })
+                    .when(!self.graph_mode, |d| {
+                        d.child(
+                            Button::new("sort")
+                                .outline()
+                                .small()
+                                .icon(Lucide::ArrowUpDown)
+                                .label(sort_title(sort))
+                                .dropdown_menu(move |menu: PopupMenu, _, _| {
+                                    SORTS.iter().fold(menu.label("Sort by"), |menu, &s| {
+                                        let this = this.clone();
+                                        menu.item(
+                                            PopupMenuItem::new(sort_title(s))
+                                                .checked(s == sort)
+                                                .on_click(move |_, _, cx| {
+                                                    let _ = this.update(cx, |this, cx| {
+                                                        this.set_sort(s, cx)
+                                                    });
+                                                }),
+                                        )
+                                    })
+                                }),
+                        )
+                    }),
             )
     }
 
@@ -261,12 +312,14 @@ impl BonesApp {
 
     pub(super) fn render_list(
         &mut self,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let theme = cx.theme().clone();
         let count = self.rows.len();
-        let body = if count == 0 {
+        let body = if self.graph_mode {
+            self.render_graph(window, cx)
+        } else if count == 0 {
             self.render_empty(cx).into_any_element()
         } else {
             uniform_list(
@@ -307,7 +360,17 @@ impl BonesApp {
             }))
             .on_action(cx.listener(|this, _: &OpenDetails, _, cx| this.set_show_details(true, cx)))
             .child(self.render_list_header(cx))
-            .child(self.render_column_header(cx))
+            .on_action(
+                cx.listener(|this, _: &ToggleGraph, _, cx| {
+                    this.set_graph_mode(!this.graph_mode, cx)
+                }),
+            )
+            .on_action(cx.listener(|this, _: &FitGraph, _, cx| {
+                if this.graph_mode {
+                    this.fit_graph(cx)
+                }
+            }))
+            .when(!self.graph_mode, |d| d.child(self.render_column_header(cx)))
             .child({
                 // One menu for the list, built for the selected bone: a right
                 // click selects the row first, and Shift+F10 opens it too.

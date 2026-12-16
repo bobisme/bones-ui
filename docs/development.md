@@ -23,10 +23,13 @@ rc.13) match what bones builds with. Update bones crates with
 - `src/actions.rs`: event writers (ported from the TUI's `actions.rs`), plus the
   logic that applies link changes.
 - `src/search.rs`: two-tier hybrid search.
+- `src/graph.rs`: layered layout for the dependency graph (pure, unit tested).
 - `src/shell.rs`: window root; switches projects, shows the welcome screen.
 - `src/settings.rs`: recent projects and saved preferences.
 - `src/app/mod.rs`: state, key bindings, inline edits, dialog plumbing.
 - `src/app/{sidebar,list,inspector}.rs`: the three panes.
+- `src/app/graph.rs`: the graph pane that replaces the list with `v`: pan,
+  zoom, edge painting.
 - `src/dialogs.rs`: bone form, close/reopen note, link picker, link editor.
 - `src/icons.rs`: the Lucide icons the app adds to GPUI Kit's default set, and
   the icon and color for each state, kind and priority.
@@ -48,6 +51,10 @@ rc.13) match what bones builds with. Update bones crates with
 - The sidebar collapses to icons below 1100 px wide (scaled by zoom) unless
   the user has set it with Ctrl+B. When it is collapsed, the list toolbar
   shows the project name and menu.
+- The graph shows the bones the list would, folded ones included, but leaves
+  out any with no link to another bone in the view. It is laid out again
+  whenever the list is recomputed; that takes about 12 ms (release) for
+  ~650 linked bones and 1,500 edges.
 - Label colors come from a hash of the label name, so each label has the same
   color everywhere.
 

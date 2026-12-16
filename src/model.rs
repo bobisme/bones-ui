@@ -386,6 +386,23 @@ pub fn load_blocker_map(conn: &rusqlite::Connection) -> Result<HashMap<String, V
     Ok(map)
 }
 
+/// `related_to` links as unordered pairs, smaller id first, sorted.
+pub fn load_related(conn: &rusqlite::Connection) -> Result<Vec<(String, String)>> {
+    let mut stmt = conn.prepare(
+        "SELECT item_id, depends_on_item_id FROM item_dependencies
+         WHERE link_type IN ('related_to', 'related', 'relates')",
+    )?;
+    let mut out = stmt
+        .query_map([], |row| {
+            let (a, b): (String, String) = (row.get(0)?, row.get(1)?);
+            Ok(if a <= b { (a, b) } else { (b, a) })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    out.sort_unstable();
+    out.dedup();
+    Ok(out)
+}
+
 pub fn build_hierarchy_order(
     sorted_items: Vec<WorkItem>,
     parent_map: &HashMap<String, Option<String>>,
@@ -688,6 +705,8 @@ pub struct Snapshot {
     pub items: Vec<WorkItem>,
     pub parent_map: HashMap<String, Option<String>>,
     pub blocker_map: HashMap<String, Vec<String>>,
+    /// `related_to` links as unordered pairs (smaller id first), sorted.
+    pub related: Vec<(String, String)>,
     /// Active bones with at least one blocker that is not closed.
     pub blocked: HashSet<String>,
     /// For each parent: (closed children, all children).
@@ -708,6 +727,7 @@ impl Snapshot {
         };
         let raw = query::list_items(&conn, &filter).context("list_items")?;
         let blocker_map = load_blocker_map(&conn).unwrap_or_default();
+        let related = load_related(&conn).unwrap_or_default();
         let mut parent_map = HashMap::new();
         let items = raw
             .into_iter()
@@ -725,6 +745,7 @@ impl Snapshot {
             items,
             parent_map,
             blocker_map,
+            related,
             blocked: HashSet::new(),
             progress: HashMap::new(),
         };
